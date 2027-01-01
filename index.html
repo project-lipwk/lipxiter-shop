@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LipXiter Shop</title>
+  <meta name="description" content="LipXiter Shop - digital products store">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital@0;1&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="loader">
+    <div class="loader-glass">
+      <div class="loader-logo">LX</div>
+      <div class="loader-title">LipXiter Shop</div>
+      <div class="loader-line"><span></span></div>
+      <small>Loading shop...</small>
+    </div>
+  </div>
+
+  <header class="hero">
+    <nav class="nav glass">
+      <div class="brand"><span>LX</span> LipXiter Shop</div>
+      <a href="#produk">Produk</a>
+    </nav>
+
+    <section class="poster glass">
+      <div class="poster-content">
+        <p class="eyebrow">WELCOME TO</p>
+        <h1>LipXiter <em>Shop</em></h1>
+        <p class="sub">Digital products by LipXiter</p>
+        <a class="primary-btn" href="#produk">Produk by LipXiter</a>
+      </div>
+      <div class="poster-orb orb-a"></div>
+      <div class="poster-orb orb-b"></div>
+      <div class="poster-grid"></div>
+    </section>
+  </header>
+
+  <main id="produk">
+    <section class="section-head reveal">
+      <p class="eyebrow">SHOP CATEGORY</p>
+      <h2>Produk <em>by LipXiter</em></h2>
+      <p>Pilih kategori untuk melihat produk yang tersedia.</p>
+    </section>
+
+    <div class="categories glass reveal" id="categories">
+      <button class="cat active" data-cat="all">All</button>
+      <button class="cat" data-cat="nonroot">Non root</button>
+      <button class="cat" data-cat="root">Root</button>
+      <button class="cat" data-cat="web">Android/IOS Web</button>
+      <button class="cat" data-cat="pc">Pc/Emulator</button>
+      <button class="cat" data-cat="ios">IOS</button>
+    </div>
+
+    <section class="products" id="productGrid"></section>
+    <div class="empty glass" id="empty">Belum ada produk di kategori ini.</div>
+  </main>
+
+  <footer>
+    <div class="glass footer-card">
+      <b>LipXiter Shop</b>
+      <span>© <span id="year"></span> LipXiter. All rights reserved.</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
