@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LipXiter Shop — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital@0;1&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:#fff;font-family:Poppins,sans-serif;padding:20px}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.11),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(22px);border-radius:24px;box-shadow:0 25px 70px #0008}
+.wrap{max-width:900px;margin:auto}
+.top{padding:25px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top h1{margin:0;font:italic 28px Lora}
+.btn{border:0;border-radius:12px;padding:10px 14px;cursor:pointer;background:#fff;color:#000;font:inherit;font-size:12px}
+.form{padding:25px;margin-top:18px;display:grid;gap:12px}
+.form input,.form select,.form textarea{width:100%;padding:13px;border:1px solid #292929;background:#0d0d0d;color:#fff;border-radius:12px;font:inherit}
+.form textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.list{margin-top:18px;padding:20px}
+.item{display:flex;justify-content:space-between;gap:15px;align-items:center;padding:15px 0;border-bottom:1px solid #222}
+.item:last-child{border:0}
+.item small{display:block;color:#888;margin-top:4px}
+.danger{background:#252525;color:#fff}
+.logout{background:#252525;color:#fff}
+.hint{color:#888;font-size:11px;line-height:1.7}
+.hidden{display:none}
+#login{max-width:430px;margin:60px auto;padding:25px}
+#login h1{font:italic 28px Lora;margin-top:0}
+#login input{width:100%;padding:13px;margin:6px 0;background:#0d0d0d;color:#fff;border:1px solid #292929;border-radius:12px;font:inherit}
+#msg{color:#aaa;font-size:12px;min-height:18px}
+@media(max-width:600px){
+.row{grid-template-columns:1fr}
+.item{align-items:flex-start;flex-direction:column}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../supabase-config.js"></script>
+</head>
+
+<body>
+
+<section id="login" class="glass">
+<h1>LipXiter Shop Admin</h1>
+<p class="hint">Login menggunakan akun admin Supabase.</p>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button class="btn" id="loginBtn">Login</button>
+<p id="msg"></p>
+</section>
+
+<div id="app" class="wrap hidden">
+
+<header class="glass top">
+<h1>LipXiter Shop Admin</h1>
+<div>
+<a class="btn" href="../">Buka Shop</a>
+<button class="btn logout" id="logout">Logout</button>
+</div>
+</header>
+
+<section class="glass form">
+<h2>Tambah Produk</h2>
+
+<input id="name" placeholder="Nama produk">
+
+<div class="row">
+<select id="category">
+<option value="nonroot">Non root</option>
+<option value="root">Root</option>
+<option value="web">Android/IOS Web</option>
+<option value="pc">Pc/Emulator</option>
+<option value="ios">IOS</option>
+</select>
+
+<input id="price" placeholder="Harga, contoh Rp 25.000">
+</div>
+
+<textarea id="desc" placeholder="Deskripsi produk"></textarea>
+
+<input id="link" placeholder="Link produk / pembelian">
+
+<input id="image" placeholder="URL gambar produk (opsional)">
+
+<button class="btn" id="add">Tambah Produk</button>
+
+<p class="hint">Produk disimpan langsung ke database Supabase.</p>
+</section>
+
+<section class="glass list">
+<h2>Produk Saat Ini</h2>
+<div id="list"></div>
+</section>
+
+</div>
+
+<script>
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const esc=x=>String(x??"").replace(/[&<>"']/g,m=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#039;"
+}[m]));
+
+async function checkAdmin(){
+  const {data:{user}}=await db.auth.getUser();
+
+  if(!user){
+    document.getElementById("login").classList.remove("hidden");
+    document.getElementById("app").classList.add("hidden");
+    return;
+  }
+
+  const {data:admin,error}=await db
+    .from("admins")
+    .select("user_id")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(error || !admin){
+    await db.auth.signOut();
+    document.getElementById("msg").textContent="Akun ini bukan admin.";
+    return;
+  }
+
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+
+  loadProducts();
+}
+
+async function login(){
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+
+  if(!email || !password){
+    document.getElementById("msg").textContent="Isi email dan password.";
+    return;
+  }
+
+  document.getElementById("msg").textContent="Login...";
+
+  const {error}=await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    document.getElementById("msg").textContent=error.message;
+    return;
+  }
+
+  checkAdmin();
+}
+
+async function loadProducts(){
+  const list=document.getElementById("list");
+  list.innerHTML="<p class='hint'>Memuat produk...</p>";
+
+  const {data,error}=await db
+    .from("products")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    list.innerHTML="<p class='hint'>Gagal memuat: "+esc(error.message)+"</p>";
+    return;
+  }
+
+  if(!data.length){
+    list.innerHTML="<p class='hint'>Belum ada produk.</p>";
+    return;
+  }
+
+  list.innerHTML=data.map(p=>`
+    <div class="item">
+      <div>
+        <b>${esc(p.name)}</b>
+        <small>${esc(p.category)} · ${esc(p.price||"")}</small>
+      </div>
+      <button class="btn danger" onclick="del('${p.id}')">Hapus</button>
+    </div>
+  `).join("");
+}
+
+async function addProduct(){
+  const name=document.getElementById("name").value.trim();
+  const category=document.getElementById("category").value;
+  const price=document.getElementById("price").value.trim();
+  const desc=document.getElementById("desc").value.trim();
+  const link=document.getElementById("link").value.trim();
+  const image=document.getElementById("image").value.trim();
+
+  if(!name){
+    alert("Isi nama produk.");
+    return;
+  }
+
+  const {error}=await db.from("products").insert({
+    name,
+    category,
+    price,
+    description:desc,
+    product_url:link,
+    image_url:image,
+    active:true
+  });
+
+  if(error){
+    alert("Gagal menambah produk: "+error.message);
+    return;
+  }
+
+  ["name","price","desc","link","image"].forEach(id=>{
+    document.getElementById(id).value="";
+  });
+
+  loadProducts();
+}
+
+async function del(id){
+  if(!confirm("Hapus produk ini?"))return;
+
+  const {error}=await db
+    .from("products")
+    .delete()
+    .eq("id",id);
+
+  if(error){
+    alert("Gagal menghapus: "+error.message);
+    return;
+  }
+
+  loadProducts();
+}
+
+document.getElementById("loginBtn").onclick=login;
+document.getElementById("add").onclick=addProduct;
+
+document.getElementById("logout").onclick=async()=>{
+  await db.auth.signOut();
+  location.reload();
+};
+
+checkAdmin();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LipXiter Shop — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital@0;1&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080808;color:#fff;font-family:Poppins,sans-serif;padding:20px}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.11),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(22px);border-radius:24px;box-shadow:0 25px 70px #0008}
+.wrap{max-width:900px;margin:auto}.top{padding:25px;display:flex;justify-content:space-between;align-items:center}.top h1{margin:0;font:italic 28px Lora}.btn{border:0;border-radius:12px;padding:10px 14px;cursor:pointer;background:#fff;color:#000;font:inherit;font-size:12px}
+.form{padding:25px;margin-top:18px;display:grid;gap:12px}.form input,.form select,.form textarea{width:100%;padding:13px;border:1px solid #292929;background:#0d0d0d;color:#fff;border-radius:12px;font:inherit}.form textarea{min-height:90px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.list{margin-top:18px;padding:20px}.item{display:flex;justify-content:space-between;gap:15px;align-items:center;padding:15px 0;border-bottom:1px solid #222}.item:last-child{border:0}.item small{display:block;color:#888;margin-top:4px}.danger{background:#252525;color:#fff}.hint{color:#888;font-size:11px;line-height:1.7}@media(max-width:600px){.row{grid-template-columns:1fr}.item{align-items:flex-start;flex-direction:column}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../supabase-config.js"></script>
+</head>
+<body><div class="wrap">
+<header class="glass top"><h1>LipXiter Shop Admin</h1><a class="btn" href="../">Buka Shop</a></header>
+<section class="glass form">
+<h2>Tambah Produk</h2>
+<input id="name" placeholder="Nama produk">
+<div class="row"><select id="category"><option value="nonroot">Non root</option><option value="root">Root</option><option value="web">Android/IOS Web</option><option value="pc">Pc/Emulator</option><option value="ios">IOS</option></select><input id="price" placeholder="Harga, contoh Rp 25.000"></div>
+<textarea id="desc" placeholder="Deskripsi produk"></textarea>
+<input id="link" placeholder="Link produk / pembelian">
+<button class="btn" id="add">Tambah Produk</button>
+<p class="hint">Catatan: panel ini memakai localStorage browser. Cocok untuk prototipe/admin lokal. Untuk admin sungguhan yang bisa mengubah produk untuk semua pengunjung, gunakan database/backend (mis. Vercel + Supabase/Firestore) dan autentikasi.</p>
+</section>
+<section class="glass list"><h2>Produk Saat Ini</h2><div id="list"></div></section>
+</div>
+<script>
+const KEY="lipxiter_products";
+const defaults=[{id:"p1",name:"CIT Nonroot Basic",category:"nonroot",desc:"Produk digital kategori Non root.",price:"Rp 25.000"},{id:"p2",name:"CIT Root Pro",category:"root",desc:"Produk digital yang membutuhkan akses Root.",price:"Rp 40.000"},{id:"p3",name:"CIT Web Access",category:"web",desc:"Akses melalui browser Android / iOS.",price:"Rp 30.000"},{id:"p4",name:"CIT PC Edition",category:"pc",desc:"Produk untuk PC / emulator dan perangkat sejenis.",price:"Rp 50.000"},{id:"p5",name:"CIT iOS Edition",category:"ios",desc:"Produk untuk perangkat iOS.",price:"Rp 45.000"}];
+let data=JSON.parse(localStorage.getItem(KEY)||"null")||defaults;
+const esc=x=>String(x??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function render(){document.getElementById("list").innerHTML=data.map((p,i)=>`<div class="item"><div><b>${esc(p.name)}</b><small>${esc(p.category)} · ${esc(p.price)}</small></div><button class="btn danger" onclick="del(${i})">Hapus</button></div>`).join("")||"<p class='hint'>Belum ada produk.</p>"}
+function del(i){if(confirm("Hapus produk ini?")){data.splice(i,1);save()}}
+document.getElementById("add").onclick=()=>{let name=document.getElementById("name").value.trim();if(!name)return alert("Isi nama produk.");data.push({id:"p"+Date.now(),name,category:category.value,price:price.value.trim(),desc:desc.value.trim(),link:link.value.trim()});save();["name","price","desc","link"].forEach(id=>document.getElementById(id).value="");};
+render();
+</script>
+</body></html>
